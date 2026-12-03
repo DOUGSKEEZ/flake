@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grow a Snowflake</title>
+<meta name="description" content="Type a name and watch it grow a snowflake no other name can grow.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet winter wonder, like reading a gift tag by window light
+   IDEA: a crystal growing on a microscope slide, seeded by a name
+   PICTURE: the flake growing large, ringed by the 256 bits of the name's fingerprint
+   COLOUR and TYPE: night ink ground, frost white, one holly red; Nunito Black over Nunito
+   LAYOUT: modest title, the flake as the picture, name and story beside it (under it on phones) */
+:root{color-scheme:dark;--bg:#0a1424;--bg2:#10213a;--ink:#eaf1f9;--soft:#9fb3cb;--dim:#5d7391;--frost:#f2f7fc;--red:#d8434c;--line:#1f3352}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}html,body{margin:0}
+body{background:radial-gradient(120% 900px at 50% 0%,var(--bg2),var(--bg) 70%) no-repeat var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+a{color:var(--frost)}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,48px) max(5vw,16px) 40px}
+header h1{font:900 clamp(32px,5vw,48px)/1.05 Nunito,system-ui,sans-serif;margin:0 0 6px;text-wrap:balance;letter-spacing:-.01em}
+header p{margin:0;color:var(--soft);max-width:42ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:clamp(12px,3vw,28px)}
+.fig{position:relative;aspect-ratio:1/1;width:100%;max-width:640px;margin:0 auto}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.panel{display:flex;flex-direction:column;gap:18px}
+form{display:flex;gap:10px;flex-wrap:wrap}
+label.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+input[type=text]{flex:1 1 220px;font:600 18px Nunito,system-ui,sans-serif;color:var(--ink);background:#0c1b30;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:50px}
+input[type=text]:focus{outline:none;border-color:var(--frost);box-shadow:0 0 0 3px #f2f7fc33}
+button{font:800 16px Nunito,system-ui,sans-serif;border-radius:12px;min-height:48px;padding:0 18px;cursor:pointer;border:1.5px solid var(--line);background:#0e1e35;color:var(--ink)}
+button.go{background:var(--frost);color:#0a1424;border-color:var(--frost)}
+button:focus-visible{outline:3px solid #f2f7fc88;outline-offset:2px}
+button[disabled]{opacity:.45;cursor:default}
+.caption{font-size:19px;margin:0}
+.caption b{font-weight:900}
+.status{font-size:14px;color:var(--soft);min-height:1.6em;margin:-8px 0 0}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:44px;background:transparent;color:var(--soft)}
+.seg button[aria-pressed=true]{background:#1a3050;color:var(--ink)}
+.story{border-top:1px solid var(--line);padding-top:16px;color:var(--soft);font-size:16px}
+.story h2{font:800 17px Nunito,system-ui,sans-serif;color:var(--ink);margin:0 0 6px}
+.story p{margin:0 0 10px;max-width:60ch}
+.note{font-size:14px;color:var(--dim)}
+.toast{font-size:14px;color:var(--frost);min-height:1.4em;margin:-8px 0 0}
+footer{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 36px;color:var(--dim);font-size:14px}
+@media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.fig{max-width:520px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Grow a snowflake</h1>
+    <p>Type a name and watch it grow. Every name grows its own crystal, and no other name grows that one.</p>
+  </header>
+  <div class="grid">
+    <div class="fig" id="fig">
+      <svg id="svg" viewBox="-62 -62 124 124" role="img" aria-labelledby="cap">
+        <defs>
+          <radialGradient id="halo"><stop offset="0" stop-color="#2a4a74" stop-opacity=".55"/><stop offset="1" stop-color="#0a1424" stop-opacity="0"/></radialGradient>
+          <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1" result="b"/><feColorMatrix in="b" values="0 0 0 0 .62  0 0 0 0 .8  0 0 0 0 1  0 0 0 .9 0"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <g id="arm"></g>
+        </defs>
+        <circle r="60" fill="url(#halo)"/>
+        <g id="ring"></g>
+        <g id="growing" filter="url(#glow)" fill="#f2f7fc" stroke="#f2f7fc" stroke-linecap="round"></g>
+        <g id="final" opacity="0" filter="url(#glow)"></g>
+        <g id="back" opacity="0"></g>
+      </svg>
+    </div>
+    <div class="panel">
+      <form id="form" autocomplete="off">
+        <label class="sr" for="name">Name</label>
+        <input id="name" type="text" maxlength="40" placeholder="Type a name" enterkeyhint="go">
+        <button class="go" type="submit">Grow it</button>
+      </form>
+      <p class="caption" id="cap">Loading the crystal lab…</p>
+      <p class="status" id="status"></p>
+      <div class="row">
+        <div class="seg" role="group" aria-label="Side">
+          <button type="button" id="sideFront" aria-pressed="true">Front</button>
+          <button type="button" id="sideBack" aria-pressed="false">Back</button>
+        </div>
+        <button type="button" id="replay">Grow again</button>
+        <button type="button" id="copy">Copy link</button>
+      </div>
+      <div class="row">
+        <button type="button" id="dl">Download print files</button>
+      </div>
+      <p class="toast" id="toast" aria-live="polite"></p>
+      <div class="story">
+        <h2>How your name grows a flake</h2>
+        <p>Your name is turned into a fingerprint: 256 ones and zeros, the ring of dots around the flake. The same name always makes the same fingerprint, and a different name makes a completely different one.</p>
+        <p>The flake reads its fingerprint in order. One dot decides whether a branch grows at each spot along the arm, the next few decide how long it gets, and another decides whether it forks. Each arm is grown once and copied six times, mirrored, the way real ice crystals grow.</p>
+        <p class="note">Print files: about 92 mm across and 3 mm thick, with your name raised on the front and a QR code on the back that leads here. The source is on <a id="repo" href="https://github.com/DOUGSKEEZ/flake">GitHub</a>.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<footer>Grown in code from a name. Nothing you type leaves your browser. Printing a batch? Use the <a href="maker.html">print shop</a>.</footer>
+<script type="module">
+{
+const SITE = {
+  qrBase: "HTTPS://DOUGMCAFEE.COM/F/",          // printed in every QR; redirects to this page
+  shareBase: "https://dougskeez.github.io/flake/#", // what "Copy link" copies
+};
+const DEMO = "Merry Christmas";
+const D = Math.PI / 180;
+const $ = (id) => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => 1 - Math.pow(1 - x, 3);
+
+let G, F, built = null, current = "", side = "front", raf = 0;
+
+// Names arriving from a QR are upper-case; show them in title case.
+function fromLink(raw) {
+  let s = raw;
+  try { s = decodeURIComponent(raw); } catch {}
+  s = s.replace(/\+/g, " ").trim();
+  if (s && s === s.toUpperCase() && /\p{Lu}/u.test(s)) s = s.toLowerCase().replace(/(^|[\s\-'’])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+  return s.slice(0, 40);
+}
+
+function ringDots(flake) {
+  const g = $("ring");
+  g.replaceChildren();
+  const dots = [];
+  for (let i = 0; i < 256; i++) {
+    const a = (-90 + (360 * i) / 256) * D;
+    const one = flake.bits[i] === "1";
+    const c = el("circle", { cx: (57 * Math.cos(a)).toFixed(2), cy: (57 * Math.sin(a)).toFixed(2), r: one ? 0.62 : 0.34, fill: one ? "#9fb3cb" : "#3b5070" });
+    g.append(c);
+    dots.push(c);
+  }
+  return dots;
+}
+
+// Time (0..1) at which each fingerprint read happens, matched to the growth below.
+function readTime(entry) {
+  if (entry.kind === "tip") return 0.8;
+  return 0.24 + 0.08 * entry.k + (entry.kind === "slot" ? 0 : 0.03);
+}
+function says(e, flake) {
+  const n = e.k + 1;
+  if (e.kind === "slot") return e.forced ? `Spot ${n}: every flake gets at least two branches, so one grows here` : e.value ? `Spot ${n}: the fingerprint says grow` : `Spot ${n}: the fingerprint says skip`;
+  if (e.kind === "length") { const b = flake.arm.branches.find((x) => x.k === e.k); return `Branch at spot ${n}: ${b.len.toFixed(1)} mm long`; }
+  if (e.kind === "fork") return e.value ? `Branch at spot ${n} forks` : `Branch at spot ${n} stays single`;
+  if (e.kind === "forkLength") return null;
+  return e.value ? "Tips: little hex plates" : "Tips: plain points";
+}
+
+function buildScene(name) {
+  built = G.buildFlake(name, { qr: { base: SITE.qrBase, includeName: true } });
+  const flake = built.flake;
+  const prims = F.armPrimitives(flake);
+  // growing arm, drawn once and reused six times
+  const arm = $("arm");
+  arm.replaceChildren();
+  const parts = prims.map((p) => {
+    const node = p.kind === "spine" || p.kind === "tip" ? el("path", { stroke: "none" }) : el("line", { "stroke-width": p.w });
+    arm.append(node);
+    return { p, node };
+  });
+  const grow = $("growing");
+  grow.replaceChildren();
+  const hub = el("polygon", { points: F.hubPolygon().map(([x, y]) => `${x.toFixed(2)},${(-y).toFixed(2)}`).join(" "), stroke: "none" });
+  grow.append(hub);
+  for (const a of F.ARM_ANGLES) grow.append(el("use", { href: "#arm", transform: `rotate(${(-a / D).toFixed(2)})` }));
+  const lc = F.loopCenter();
+  const loop = el("circle", { cx: lc[0], cy: -lc[1], r: (F.DIM.LOOP_R_OUT + F.DIM.LOOP_R_IN) / 2, fill: "none", "stroke-width": F.DIM.LOOP_R_OUT - F.DIM.LOOP_R_IN });
+  grow.append(loop);
+  // final, print-accurate front and back
+  const fin = $("final");
+  fin.replaceChildren(el("path", { d: G.svgPath(built.body), fill: "#f2f7fc" }), el("path", { d: G.svgPath(built.accent), fill: "#d8434c" }));
+  const back = $("back");
+  back.replaceChildren(el("path", { d: G.svgPath(built.body, true), fill: "#e9eef4" }));
+  if (built.qr) back.append(el("path", { d: G.svgPath(built.qr.paths, true), fill: "#111821" }));
+  const dots = ringDots(flake);
+  const reads = flake.log.map((e) => ({ e, t: readTime(e), text: says(e, flake), done: false }));
+  return { parts, hub, loop, dots, reads, flake };
+}
+
+function drawAt(scene, T) {
+  for (const { p, node } of scene.parts) {
+    const k = ease(clamp01((T - p.t0) / (p.t1 - p.t0)));
+    if (p.kind === "spine") {
+      const r1 = p.r0 + (p.r1 - p.r0) * k, w1 = p.w0 + (p.w1 - p.w0) * k, tip = Math.min(w1, r1 - p.r0);
+      node.setAttribute("d", k <= 0 ? "" : `M${p.r0} ${-p.w0 / 2}L${r1 - tip} ${-w1 / 2}L${r1} 0L${r1 - tip} ${w1 / 2}L${p.r0} ${p.w0 / 2}Z`);
+    } else if (p.kind === "tip") {
+      node.setAttribute("d", k <= 0 ? "" : "M" + p.pts.map(([x, y]) => `${(p.c[0] + (x - p.c[0]) * k).toFixed(2)} ${(y * k).toFixed(2)}`).join("L") + "Z");
+    } else {
+      const x2 = p.p0[0] + (p.p1[0] - p.p0[0]) * k, y2 = p.p0[1] + (p.p1[1] - p.p0[1]) * k;
+      node.setAttribute("x1", p.p0[0]); node.setAttribute("y1", -p.p0[1]); node.setAttribute("x2", x2.toFixed(2)); node.setAttribute("y2", (-y2).toFixed(2));
+      node.setAttribute("opacity", k > 0 ? 1 : 0);
+    }
+  }
+  const h = ease(clamp01(T / 0.14));
+  scene.hub.setAttribute("transform", `scale(${h.toFixed(3)})`);
+  scene.loop.setAttribute("opacity", clamp01((T - 0.88) / 0.08).toFixed(2));
+  for (const r of scene.reads) {
+    if (!r.done && T >= r.t) {
+      r.done = true;
+      for (let i = r.e.from; i < r.e.to; i++) { scene.dots[i].setAttribute("fill", "#d8434c"); scene.dots[i].setAttribute("r", scene.flake.bits[i] === "1" ? 0.9 : 0.6); }
+      if (r.text) $("status").textContent = r.text;
+    }
+  }
+  const f = clamp01((T - 1) / 0.18);
+  $("final").setAttribute("opacity", side === "front" ? f.toFixed(2) : 0);
+  $("growing").setAttribute("opacity", side === "front" ? (1 - f).toFixed(2) : 0);
+}
+
+function finish(scene) {
+  const fl = scene.flake;
+  const n = fl.arm.branches.length;
+  $("status").textContent = `Grown from ${fl.bitsUsed} of the 256 fingerprint bits: ${n} branch${n === 1 ? "" : "es"} per side, ${fl.arm.tip ? "hex-plate tips" : "pointed tips"}.`;
+}
+
+let scene = null;
+function play(name, animate = !reduced) {
+  cancelAnimationFrame(raf);
+  current = name;
+  $("cap").replaceChildren("This snowflake grew from ", Object.assign(document.createElement("b"), { textContent: name }), ".");
+  scene = buildScene(name);
+  setSide("front", false);
+  if (!animate) { drawAt(scene, 1.2); finish(scene); return; }
+  $("status").textContent = "Reading the fingerprint…";
+  const start = performance.now(), DUR = 4600;
+  const tick = (now) => {
+    const T = ((now - start) / DUR) * 1.2;
+    drawAt(scene, Math.min(T, 1.2));
+    if (T < 1.2) raf = requestAnimationFrame(tick); else { raf = 0; finish(scene); }
+  };
+  raf = requestAnimationFrame(tick);
+}
+
+function setSide(s, redraw = true) {
+  side = s;
+  $("sideFront").setAttribute("aria-pressed", s === "front");
+  $("sideBack").setAttribute("aria-pressed", s === "back");
+  $("back").setAttribute("opacity", s === "back" ? 1 : 0);
+  $("ring").setAttribute("opacity", s === "back" ? 0.25 : 1);
+  if (!redraw || !scene) return;
+  if (s === "back") {
+    cancelAnimationFrame(raf); raf = 0;
+    drawAt(scene, 1.2);
+    $("status").textContent = built.qr ? "The back, as it prints: scan the QR to come back to this flake." : "The back, as it prints.";
+  } else if (!raf) { drawAt(scene, 1.2); finish(scene); }
+}
+
+function toast(msg) { $("toast").textContent = msg; clearTimeout(toast.t); toast.t = setTimeout(() => ($("toast").textContent = ""), 4000); }
+
+// ---- downloads: the artifact viewer's capability, or a plain link elsewhere ----
+let saver = null;
+async function setupDownloads() {
+  if (window.claude?.use) {
+    const d = await window.claude.use("downloads").catch(() => null);
+    if (!d) { $("dl").hidden = true; return; }
+    saver = (filename, bytes) => d.save({ filename, data: new Blob([bytes]) });
+  } else {
+    saver = async (filename, bytes) => {
+      const url = URL.createObjectURL(new Blob([bytes], { type: "application/zip" }));
+      const a = Object.assign(document.createElement("a"), { href: url, download: filename });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    };
+  }
+}
+
+function printFiles(b) {
+  const safe = b.flake.name.replace(/[^\p{L}\p{N} ._-]/gu, "").trim() || "snowflake";
+  const parts = G.flakeMeshes(b).map((p) => ({ ...p, extruder: { body: 1, qr: 2, accent: 3 }[p.role] }));
+  const one = G.flakeMeshes(G.buildFlake(b.flake.name, { qr: null }));
+  const readme = `Snowflake for "${b.flake.name}"\n\n${safe}.3mf  - three parts: flake (white), qr (black, the first two layers on the back), accent (raised lines and name on the front).\n${safe} one color.stl - everything in one piece, no QR.\n\nPrint QR side down on a smooth plate, 0.2 mm layers, no supports. About 92 mm across, 3.6 mm tall.\nQR: ${b.qr ? b.qr.url : "none"}\n`;
+  return { name: `${safe} snowflake.zip`, bytes: G.zipFiles({ [`${safe}.3mf`]: G.to3MF([{ name: b.flake.name, parts }], { cols: 1 }), [`${safe} one color.stl`]: G.toSTL(one.map((p) => p.mesh)), "README.txt": new TextEncoder().encode(readme) }) };
+}
+
+function go(name) {
+  const n = name.trim().slice(0, 40);
+  if (!n) return;
+  try { history.replaceState(null, "", "#" + encodeURIComponent(n)); } catch {}
+  play(n);
+}
+
+$("form").addEventListener("submit", (e) => { e.preventDefault(); go($("name").value); $("name").blur(); });
+$("replay").addEventListener("click", () => current && play(current, true));
+$("sideFront").addEventListener("click", () => setSide("front"));
+$("sideBack").addEventListener("click", () => setSide("back"));
+$("copy").addEventListener("click", async () => {
+  const link = SITE.shareBase + encodeURIComponent(current);
+  try { await navigator.clipboard.writeText(link); toast("Link copied."); } catch { toast(link); }
+});
+$("dl").addEventListener("click", async () => {
+  if (!built || !saver) return;
+  $("dl").disabled = true;
+  try { const f = printFiles(built); await saver(f.name, f.bytes); toast("Print files ready: a 3MF for multicolor printing and a one-color STL."); }
+  catch (err) { if (err?.code !== "declined") toast("The files couldn't be saved here."); }
+  finally { $("dl").disabled = false; }
+});
+addEventListener("hashchange", () => { const n = fromLink(location.hash.slice(1)); if (n && n !== current) { $("name").value = n; play(n); } });
+
+(async () => {
+  try {
+    [G, F] = await Promise.all([import("./src/geometry.js"), import("./src/flake.js")]);
+  } catch (err) {
+    $("cap").textContent = "The crystal lab didn't load. Try reloading the page.";
+    return;
+  }
+  const fromHash = fromLink(location.hash.slice(1));
+  const fromQuery = fromLink(new URLSearchParams(location.search).get("name") || "");
+  const first = fromHash || fromQuery || DEMO;
+  $("name").value = first === DEMO ? "" : first;
+  play(first);
+  setupDownloads();
+})();
+}
+</script>
+</body>
+</html>

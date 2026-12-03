@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grow a Snowflake</title>
+<script>
+// GitHub Pages serves this page for any path it doesn't know, so a QR link sent straight to
+// /flake/DOUG lands here and is passed on to /flake/#DOUG. If the site moves to its own domain,
+// change ROOT to "/".
+(function () {
+  var ROOT = "/flake/";
+  var path = location.pathname;
+  var rest = path.indexOf(ROOT) === 0 ? path.slice(ROOT.length) : path.replace(/^\/+/, "");
+  var name = rest.split("/").filter(Boolean).pop() || "";
+  location.replace(ROOT + (name ? "#" + name : ""));
+})();
+</script>
+</head>
+<body style="background:#0a1424;color:#eaf1f9;font-family:system-ui,sans-serif;padding:24px">
+<p>Taking you to your snowflake… <a href="/flake/" style="color:#f2f7fc">Open the site</a></p>
+</body>
+</html>
